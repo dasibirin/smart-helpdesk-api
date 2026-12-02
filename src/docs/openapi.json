@@ -1,0 +1,243 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Helpdesk API",
+    "version": "1.0.0",
+    "description": "מערכת פניות תמיכה חכמה — קטגוריות ופניות"
+  },
+  "servers": [{ "url": "http://localhost:3000/api" }],
+  "tags": [{ "name": "Categories" }, { "name": "Tickets" }],
+  "paths": {
+    "/categories": {
+      "get": {
+        "tags": ["Categories"],
+        "summary": "רשימת כל הקטגוריות",
+        "responses": {
+          "200": {
+            "description": "רשימת קטגוריות",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Category" } },
+                    "count": { "type": "integer", "example": 4 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Categories"],
+        "summary": "יצירת קטגוריה חדשה",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryInput" } } }
+        },
+        "responses": {
+          "201": { "description": "נוצרה בהצלחה" },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/categories/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["Categories"],
+        "summary": "קטגוריה לפי מזהה",
+        "responses": {
+          "200": { "description": "הקטגוריה נמצאה" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Categories"],
+        "summary": "עדכון קטגוריה",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CategoryUpdate" } } }
+        },
+        "responses": {
+          "200": { "description": "עודכנה" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Categories"],
+        "summary": "מחיקת קטגוריה",
+        "description": "נחסמת אם קיימות פניות בקטגוריה (409).",
+        "responses": {
+          "204": { "description": "נמחקה" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/tickets": {
+      "get": {
+        "tags": ["Tickets"],
+        "summary": "רשימת כל הפניות",
+        "responses": {
+          "200": {
+            "description": "רשימת פניות",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Ticket" } },
+                    "count": { "type": "integer" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Tickets"],
+        "summary": "פתיחת פנייה חדשה",
+        "description": "status ו-createdAt נקבעים בשרת. השדות אינם מתקבלים מהלקוח.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TicketInput" } } }
+        },
+        "responses": {
+          "201": { "description": "נפתחה" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "description": "קטגוריה לא קיימת" }
+        }
+      }
+    },
+    "/tickets/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "get": {
+        "tags": ["Tickets"],
+        "summary": "פנייה לפי מזהה",
+        "responses": {
+          "200": { "description": "הפנייה נמצאה" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "tags": ["Tickets"],
+        "summary": "עדכון פנייה",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TicketUpdate" } } }
+        },
+        "responses": {
+          "200": { "description": "עודכנה" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "delete": {
+        "tags": ["Tickets"],
+        "summary": "מחיקת פנייה",
+        "responses": {
+          "204": { "description": "נמחקה" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "בדיקת חיים",
+        "responses": { "200": { "description": "השרת פעיל" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "a1b2c3" },
+          "name": { "type": "string", "example": "תקלות רשת" },
+          "description": { "type": "string" }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "CategoryUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "maxLength": 50 },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "categoryId": { "type": "string" },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+          "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "TicketInput": {
+        "type": "object",
+        "required": ["title", "description", "categoryId"],
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"], "default": "medium" }
+        }
+      },
+      "TicketUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "title": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 10 },
+          "categoryId": { "type": "string", "minLength": 1 },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+          "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "error": {
+            "type": "object",
+            "properties": { "message": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "קלט לא תקין",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "NotFound": {
+        "description": "לא נמצא",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      },
+      "Conflict": {
+        "description": "קונפליקט (למשל מחיקת קטגוריה בשימוש)",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } }
+      }
+    }
+  }
+}
