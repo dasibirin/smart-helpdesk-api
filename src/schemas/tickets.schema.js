@@ -29,11 +29,18 @@ const statusField = z.enum(['open', 'in_progress', 'resolved'], {
   message: 'הסטטוס חייב להיות open, in_progress או resolved',
 });
 
+const reporterEmailField = z
+  .string()
+  .trim()
+  .email('כתובת המייל אינה תקינה')
+  .optional();
+
 export const createTicketSchema = z.object({
   title: titleField,
   description: descriptionField,
   categoryId: categoryIdField,
   priority: priorityField.default('medium'),
+  reporterEmail: reporterEmailField,
 });
 
 export const updateTicketSchema = z
